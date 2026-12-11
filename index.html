@@ -136,7 +136,6 @@
   <canvas id="wave" width="1120" height="180"></canvas>
   <p>Thank you for coming.</p>
   <button class="play" id="orgelPlay">♪</button>
-  <p class="sound-note">音が出ます</p>
   <audio id="orgel" src="orgel.mp3" preload="none"></audio>
   <button class="close" id="secretClose">CLOSE</button>
 </div>
@@ -148,23 +147,25 @@
     const cv = document.getElementById('wave'), ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.beginPath();
-    let level = 0;
     if (analyser && !orgel.paused) {
-      analyser.getByteFrequencyData(freqData);
-      let sum = 0;
-      for (let i = 0; i < 64; i++) sum += freqData[i];
-      level = sum / 64 / 255;
+      const td = new Uint8Array(analyser.fftSize);
+      analyser.getByteTimeDomainData(td);
+      const step = td.length / cv.width;
+      for (let x = 0; x <= cv.width; x += 2) {
+        const v = td[Math.floor(x * step)] / 128 - 1;
+        const y = cv.height/2 + v * cv.height * 0.48;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+    } else {
+      for (let x = 0; x <= cv.width; x += 4) {
+        const p = x / cv.width;
+        const env = Math.sin(p * Math.PI);
+        const y = cv.height/2 + Math.sin(p*14 + t/2400) * 9 * env;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
     }
-    const amp = 8 + level * 62;
-    for (let x = 0; x <= cv.width; x += 4) {
-      const p = x / cv.width;
-      const env = Math.sin(p * Math.PI);
-      const y = cv.height/2 + Math.sin(p*14 + t/2400) * amp * env
-              + Math.sin(p*29 - t/1600) * amp * 0.35 * env;
-      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    }
-    ctx.strokeStyle = 'rgba(232,190,120,.85)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(232,190,120,.9)';
+    ctx.lineWidth = 2.4;
     ctx.shadowColor = 'rgba(232,190,120,.7)';
     ctx.shadowBlur = 12;
     ctx.stroke();
@@ -175,7 +176,7 @@
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const src = audioCtx.createMediaElementSource(orgel);
       analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 256;
+      analyser.fftSize = 2048;
       freqData = new Uint8Array(analyser.frequencyBinCount);
       src.connect(analyser); analyser.connect(audioCtx.destination);
     }
