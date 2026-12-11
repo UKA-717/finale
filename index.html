@@ -138,8 +138,8 @@
     for (let x = 0; x <= cv.width; x += 4) {
       const p = x / cv.width;
       const env = Math.sin(p * Math.PI);
-      const y = cv.height/2 + Math.sin(p*22 + t/620) * 34 * env
-              + Math.sin(p*47 - t/380) * 13 * env;
+      const y = cv.height/2 + Math.sin(p*14 + t/2400) * 30 * env
+              + Math.sin(p*29 - t/1600) * 10 * env;
       x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
     ctx.strokeStyle = 'rgba(232,190,120,.85)';
