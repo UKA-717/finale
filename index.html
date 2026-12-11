@@ -71,6 +71,9 @@
     border-radius:999px; cursor:pointer; transition:all .45s ease; }
   .secret .play:hover, .secret .play:active { border-color:#e8be78; color:#ffe9bd;
     box-shadow:0 0 24px rgba(232,190,120,.35); text-shadow:0 0 12px rgba(232,190,120,.6); }
+
+  .secret .sound-note { color:#6f695c; font-size:11px; letter-spacing:.3em; margin-top:-18px; }
+  .secret .play { font-size:17px; padding:13px 34px; }
 </style>
 </head>
 <body>
@@ -131,23 +134,33 @@
 <div class="secret" id="secret">
   <div class="diamond"></div>
   <canvas id="wave" width="1120" height="180"></canvas>
-  <p>幕の向こうで、準備をしています。</p>
-  <button class="play" id="orgelPlay">▶ ORGEL</button>
+  <p>Thank you for watching.</p>
+  <button class="play" id="orgelPlay">♪</button>
+  <p class="sound-note">音が出ます</p>
   <audio id="orgel" src="orgel.mp3" preload="none"></audio>
   <button class="close" id="secretClose">CLOSE</button>
 </div>
 <script>
   const secret = document.getElementById('secret');
-  let raf = null;
+  const orgel = document.getElementById('orgel'), playBtn = document.getElementById('orgelPlay');
+  let raf = null, audioCtx = null, analyser = null, freqData = null;
   function drawWave(t) {
     const cv = document.getElementById('wave'), ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.beginPath();
+    let level = 0;
+    if (analyser && !orgel.paused) {
+      analyser.getByteFrequencyData(freqData);
+      let sum = 0;
+      for (let i = 0; i < 64; i++) sum += freqData[i];
+      level = sum / 64 / 255;
+    }
+    const amp = 8 + level * 62;
     for (let x = 0; x <= cv.width; x += 4) {
       const p = x / cv.width;
       const env = Math.sin(p * Math.PI);
-      const y = cv.height/2 + Math.sin(p*14 + t/2400) * 30 * env
-              + Math.sin(p*29 - t/1600) * 10 * env;
+      const y = cv.height/2 + Math.sin(p*14 + t/2400) * amp * env
+              + Math.sin(p*29 - t/1600) * amp * 0.35 * env;
       x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
     ctx.strokeStyle = 'rgba(232,190,120,.85)';
@@ -157,22 +170,30 @@
     ctx.stroke();
     raf = requestAnimationFrame(drawWave);
   }
+  playBtn.addEventListener('click', () => {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = audioCtx.createMediaElementSource(orgel);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+      src.connect(analyser); analyser.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (orgel.paused) { orgel.play(); playBtn.textContent = '❚❚'; }
+    else { orgel.pause(); playBtn.textContent = '♪'; }
+  });
+  orgel.addEventListener('ended', () => { playBtn.textContent = '♪'; });
   document.getElementById('secretDot').addEventListener('click', () => {
     secret.classList.add('open');
     document.body.style.overflow = 'hidden';
     raf = requestAnimationFrame(drawWave);
   });
-  
-  const orgel = document.getElementById('orgel'), playBtn = document.getElementById('orgelPlay');
-  playBtn.addEventListener('click', () => {
-    if (orgel.paused) { orgel.play(); playBtn.textContent = '❚❚ ORGEL'; }
-    else { orgel.pause(); playBtn.textContent = '▶ ORGEL'; }
-  });
-  orgel.addEventListener('ended', () => { playBtn.textContent = '▶ ORGEL'; });
   document.getElementById('secretClose').addEventListener('click', () => {
     secret.classList.remove('open');
     document.body.style.overflow = '';
-    if (raf) cancelAnimationFrame(raf); orgel.pause(); playBtn.textContent = '▶ ORGEL';
+    if (raf) cancelAnimationFrame(raf);
+    orgel.pause(); playBtn.textContent = '♪';
   });
 </script>
 </body>
