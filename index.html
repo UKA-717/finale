@@ -151,7 +151,7 @@
       const td = new Uint8Array(analyser.fftSize);
       analyser.getByteTimeDomainData(td);
       const step = td.length / cv.width;
-      waveOffset = (waveOffset + 90) % td.length;
+      waveOffset = (waveOffset + 38) % td.length;
       for (let x = 0; x <= cv.width; x += 2) {
         const v = td[Math.floor(x * step + waveOffset) % td.length] / 128 - 1;
         const y = cv.height/2 + v * cv.height * 0.48;
