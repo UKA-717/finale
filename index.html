@@ -142,7 +142,7 @@
 <script>
   const secret = document.getElementById('secret');
   const orgel = document.getElementById('orgel'), playBtn = document.getElementById('orgelPlay');
-  let raf = null, audioCtx = null, analyser = null, freqData = null;
+  let raf = null, audioCtx = null, analyser = null, freqData = null, waveOffset = 0;
   function drawWave(t) {
     const cv = document.getElementById('wave'), ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, cv.width, cv.height);
@@ -151,8 +151,9 @@
       const td = new Uint8Array(analyser.fftSize);
       analyser.getByteTimeDomainData(td);
       const step = td.length / cv.width;
+      waveOffset = (waveOffset + 90) % td.length;
       for (let x = 0; x <= cv.width; x += 2) {
-        const v = td[Math.floor(x * step)] / 128 - 1;
+        const v = td[Math.floor(x * step + waveOffset) % td.length] / 128 - 1;
         const y = cv.height/2 + v * cv.height * 0.48;
         x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
