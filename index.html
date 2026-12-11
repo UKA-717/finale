@@ -65,6 +65,12 @@
   .secret p { color:#e6dcc4; font-size:15px; letter-spacing:.28em; text-align:center; padding:0 24px; }
   .secret .close { color:#6f695c; font-size:11px; letter-spacing:.3em; cursor:pointer;
     border:none; background:none; font-family:inherit; }
+
+  .secret .play { background:none; border:1px solid rgba(232,190,120,.5); color:#f2ead8;
+    font-family:inherit; font-size:12px; letter-spacing:.35em; padding:13px 30px 13px 36px;
+    border-radius:999px; cursor:pointer; transition:all .45s ease; }
+  .secret .play:hover, .secret .play:active { border-color:#e8be78; color:#ffe9bd;
+    box-shadow:0 0 24px rgba(232,190,120,.35); text-shadow:0 0 12px rgba(232,190,120,.6); }
 </style>
 </head>
 <body>
@@ -126,6 +132,8 @@
   <div class="diamond"></div>
   <canvas id="wave" width="1120" height="180"></canvas>
   <p>幕の向こうで、準備をしています。</p>
+  <button class="play" id="orgelPlay">▶ ORGEL</button>
+  <audio id="orgel" src="orgel.mp3" preload="none"></audio>
   <button class="close" id="secretClose">CLOSE</button>
 </div>
 <script>
@@ -154,10 +162,17 @@
     document.body.style.overflow = 'hidden';
     raf = requestAnimationFrame(drawWave);
   });
+  
+  const orgel = document.getElementById('orgel'), playBtn = document.getElementById('orgelPlay');
+  playBtn.addEventListener('click', () => {
+    if (orgel.paused) { orgel.play(); playBtn.textContent = '❚❚ ORGEL'; }
+    else { orgel.pause(); playBtn.textContent = '▶ ORGEL'; }
+  });
+  orgel.addEventListener('ended', () => { playBtn.textContent = '▶ ORGEL'; });
   document.getElementById('secretClose').addEventListener('click', () => {
     secret.classList.remove('open');
     document.body.style.overflow = '';
-    if (raf) cancelAnimationFrame(raf);
+    if (raf) cancelAnimationFrame(raf); orgel.pause(); playBtn.textContent = '▶ ORGEL';
   });
 </script>
 </body>
