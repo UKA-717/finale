@@ -47,6 +47,24 @@
     .jacket,h1,.rule,.concept { animation:none; }
     .reveal { opacity:1; transform:none; transition:none; }
   }
+
+  /* hidden page */
+  .secret-dot { color:#8f887a; cursor:pointer; display:inline-block; margin-left:10px;
+    animation:glint 7s ease-in-out infinite; }
+  @keyframes glint { 0%,88%,100% { color:#8f887a; text-shadow:none; }
+    93% { color:#ffe9bd; text-shadow:0 0 14px rgba(232,190,120,.95); } }
+  .secret { position:fixed; inset:0; background:#000; z-index:20; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:34px; opacity:0; pointer-events:none;
+    transition:opacity 1.6s ease; }
+  .secret.open { opacity:1; pointer-events:auto; }
+  .secret canvas { width:min(560px,86vw); height:90px; }
+  .secret .diamond { width:13px; height:13px; border:1px solid #e8be78; transform:rotate(45deg);
+    animation:diamondGlow 3.6s ease-in-out infinite; }
+  @keyframes diamondGlow { 0%,100% { box-shadow:none; opacity:.55; }
+    50% { box-shadow:0 0 22px rgba(232,190,120,.85); opacity:1; } }
+  .secret p { color:#e6dcc4; font-size:15px; letter-spacing:.28em; text-align:center; padding:0 24px; }
+  .secret .close { color:#6f695c; font-size:11px; letter-spacing:.3em; cursor:pointer;
+    border:none; background:none; font-family:inherit; }
 </style>
 </head>
 <body>
@@ -94,7 +112,7 @@
     <a href="https://www.nicovideo.jp/user/134032785">niconico</a>
   </div>
 
-  <footer>© 2026 UKA</footer>
+  <footer>© 2026 UKA<span class="secret-dot" id="secretDot" title="">◆</span></footer>
 </div>
 
 <script>
@@ -102,6 +120,45 @@
     es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } });
   }, { threshold: 0.1 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+<div class="secret" id="secret">
+  <div class="diamond"></div>
+  <canvas id="wave" width="1120" height="180"></canvas>
+  <p>幕の向こうで、準備をしています。</p>
+  <button class="close" id="secretClose">CLOSE</button>
+</div>
+<script>
+  const secret = document.getElementById('secret');
+  let raf = null;
+  function drawWave(t) {
+    const cv = document.getElementById('wave'), ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.beginPath();
+    for (let x = 0; x <= cv.width; x += 4) {
+      const p = x / cv.width;
+      const env = Math.sin(p * Math.PI);
+      const y = cv.height/2 + Math.sin(p*22 + t/620) * 34 * env
+              + Math.sin(p*47 - t/380) * 13 * env;
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = 'rgba(232,190,120,.85)';
+    ctx.lineWidth = 2;
+    ctx.shadowColor = 'rgba(232,190,120,.7)';
+    ctx.shadowBlur = 12;
+    ctx.stroke();
+    raf = requestAnimationFrame(drawWave);
+  }
+  document.getElementById('secretDot').addEventListener('click', () => {
+    secret.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    raf = requestAnimationFrame(drawWave);
+  });
+  document.getElementById('secretClose').addEventListener('click', () => {
+    secret.classList.remove('open');
+    document.body.style.overflow = '';
+    if (raf) cancelAnimationFrame(raf);
+  });
 </script>
 </body>
 </html>
