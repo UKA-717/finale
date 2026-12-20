@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Finale — UKA</title>
-<meta name="robots" content="noindex, nofollow">
 <meta name="description" content="UKA 1st Album「Finale」特設サイト">
 <meta property="og:title" content="Finale — UKA">
 <meta property="og:description" content="UKA 1st Album「Finale」特設サイト">
@@ -56,9 +55,9 @@
   }
 
   /* hidden page */
-  .secret-dot { color:#8f887a; cursor:pointer; display:inline-block; margin-left:10px;
-    animation:glint 7s ease-in-out infinite; }
-  @keyframes glint { 0%,88%,100% { color:#8f887a; text-shadow:none; }
+.secret-dot { width:9px; height:9px; border:1px solid #c9a24b; transform:rotate(45deg); position:relative; display:inline-block; margin-left:10px; cursor:pointer; vertical-align:middle; }
+   .secret-dot::after { content:""; position:absolute; inset:2px; background:#c9a24b; }
+ @keyframes glint { 0%,88%,100% { color:#8f887a; text-shadow:none; }
     93% { color:#ffe9bd; text-shadow:0 0 14px rgba(232,190,120,.95); } }
   .secret { position:fixed; inset:0; background:#000; z-index:20; display:flex; flex-direction:column;
     align-items:center; justify-content:center; gap:34px; opacity:0; pointer-events:none;
@@ -88,12 +87,11 @@
   <img class="jacket" src="jacket.jpg" alt="Finale ジャケット">
   <h1>UKA — 1st ALBUM</h1>
   <div class="rule"></div>
-  <p class="concept">（コンセプト文：2〜3行）</p>
 
   <h2 class="reveal">TEASER</h2>
   <!-- ティザー公開後、下のdivをYouTube埋め込みiframeに差し替える -->
-  <div class="teaser reveal">COMING SOON</div>
-
+  <div class="teaser reveal"><iframe src="https://www.youtube.com/embed/4kVpn6gJOPA" title="Finale Teaser" allowfullscreen></iframei>/div>
+ 
   <h2 class="reveal">TRACKLIST</h2>
   <ol class="reveal">
     <li><span class="num">1</span><span class="title">羽化</span><span class="credit">v flower・初音ミク</span></li>
@@ -128,7 +126,7 @@
     <a href="https://www.nicovideo.jp/user/134032785">niconico</a>
   </div>
 
-  <footer>© 2026 UKA<span class="secret-dot" id="secretDot" title="">◆</span></footer>
+  <footer>© 2026 UKA<span class="secret-dot" id="secretDot" title=""></span></footer>
 </div>
 
 <script>
